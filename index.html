@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeatFlow - Office Seat Booking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+
+    <div class="app-shell">
+      <header class="app-header glass">
+        <div>
+          <h1>SeatFlow Workspace Booking</h1>
+          <p class="subtitle">50-seat hybrid office planner with batch rotation</p>
+        </div>
+        <div class="week-meta">
+          <span id="weekBadge" class="badge"></span>
+          <span id="rotationBadge" class="badge badge-accent"></span>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="panel glass login-panel" id="loginPanel">
+          <h2>Get Started</h2>
+          <p>Enter your username to continue.</p>
+          <form id="loginForm" class="login-form">
+            <input
+              type="text"
+              id="usernameInput"
+              placeholder="e.g. b1s1m1"
+              required
+              minlength="2"
+              maxlength="20"
+              autocomplete="off"
+            />
+            <input
+              type="password"
+              id="adminPinInput"
+              placeholder="Admin PIN (optional)"
+              maxlength="20"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary">Login</button>
+          </form>
+          <div class="sample-users">
+            <span>Sample users:</span>
+            <button class="chip" data-user="b1s1m1">b1s1m1</button>
+            <button class="chip" data-user="b1s3m4">b1s3m4</button>
+            <button class="chip" data-user="b2s2m7">b2s2m7</button>
+            <button class="chip" data-user="b2s5m8">b2s5m8</button>
+          </div>
+        </section>
+
+        <section class="panel glass booking-panel hidden" id="bookingPanel">
+          <div class="panel-top">
+            <div>
+              <h2>Designated + Floater Seat View</h2>
+              <p id="greetingLine" class="muted"></p>
+            </div>
+            <div class="header-actions">
+              <span id="modeBadge" class="badge hidden">User</span>
+              <button id="logoutBtn" class="btn btn-ghost">Logout</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <span>Total seats</span>
+              <strong>50</strong>
+            </div>
+            <div class="stat-card">
+              <span>Designated</span>
+              <strong>40</strong>
+            </div>
+            <div class="stat-card">
+              <span>Floater</span>
+              <strong>10</strong>
+            </div>
+          </div>
+
+          <div class="day-selector" id="daySelector"></div>
+          <div id="calendarStrip" class="calendar-strip"></div>
+          <div id="bookingWindowInfo" class="window-info"></div>
+
+          <div class="legend">
+            <div><span class="dot designated"></span>Designated (auto)</div>
+            <div><span class="dot floater"></span>Floater</div>
+            <div><span class="dot available"></span>Available</div>
+            <div><span class="dot blocked"></span>Hold (30s)</div>
+            <div><span class="dot booked"></span>Booked</div>
+            <div><span class="dot mine"></span>Your booking</div>
+            <div><span class="dot holiday"></span>Holiday/Blocked</div>
+          </div>
+
+          <div class="seat-grid-wrap">
+            <div id="seatGrid" class="seat-grid" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <aside class="panel glass side-panel hidden" id="summaryPanel">
+          <h3>Booking Summary</h3>
+          <div class="summary-item">
+            <span>User</span>
+            <strong id="summaryUser">-</strong>
+          </div>
+          <div class="summary-item">
+            <span>Allowed Days</span>
+            <strong id="summaryAllowedDays">-</strong>
+          </div>
+          <div class="summary-item">
+            <span>Squad</span>
+            <strong id="summarySquad">-</strong>
+          </div>
+          <div class="summary-item">
+            <span>Batch</span>
+            <strong id="summaryBatch">-</strong>
+          </div>
+          <div class="summary-item">
+            <span>Selected Day</span>
+            <strong id="summaryDay">-</strong>
+          </div>
+          <div class="summary-item">
+            <span>Selected Seat</span>
+            <strong id="summarySeat">-</strong>
+          </div>
+          <div class="summary-item">
+            <span>Hold Timer</span>
+            <strong id="summaryTimer">-</strong>
+          </div>
+          <button id="confirmBtn" class="btn btn-primary wide" disabled>
+            Confirm Booking
+          </button>
+          <button id="releaseBtn" class="btn btn-ghost wide" disabled>
+            Release Hold
+          </button>
+          <button id="autoAssignBtn" class="btn btn-ghost wide">
+            Auto Assign Designated Seat
+          </button>
+          <button id="resetWeekBtn" class="btn btn-danger wide">
+            Reset Week
+          </button>
+
+          <div id="statusMessage" class="status-message" role="status"></div>
+          <div class="mini-divider"></div>
+          <div id="adminSection" class="hidden">
+            <h4>Admin Controls</h4>
+            <div class="admin-grid">
+              <button id="holidayBtn" class="btn btn-ghost">Toggle Holiday</button>
+              <button id="dayBlockBtn" class="btn btn-ghost">Toggle Day Block</button>
+            </div>
+            <p class="muted small">
+              Tip: click any seat while pressing Shift to toggle seat block for selected day.
+            </p>
+          </div>
+
+          <div class="mini-divider"></div>
+          <h4>My Weekly Bookings</h4>
+          <ul id="myBookingsList" class="booking-list"></ul>
+
+          <div class="mini-divider"></div>
+          <h4>Week-wise Allocation</h4>
+          <ul id="weekViewList" class="booking-list"></ul>
+        </aside>
+      </main>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
